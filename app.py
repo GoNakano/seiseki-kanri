@@ -94,6 +94,10 @@ if __name__ == "__main__":
         app.run(host='0.0.0.0', port=int(os.environ.get('PORT', 5000)), debug=False)
     else:
         print("🛠️  開発環境でアプリケーションを起動中...")
-        print("📱 外部アクセス（iPhone等）有効")
+        # 既定では同じPCからだけ受け付ける。別の端末へ開くときは、デバッグモードを使わない
+        host = os.environ.get('FLASK_RUN_HOST') or '127.0.0.1'
+        local_only = host in {'127.0.0.1', 'localhost', '::1'}
+        if not local_only:
+            print("⚠️  同じネットワークの別の端末からも接続できます")
         port = int(os.environ.get('FLASK_RUN_PORT', os.environ.get('PORT', 5001)))
-        app.run(host='0.0.0.0', debug=True, port=port)
+        app.run(host=host, debug=local_only, port=port)
